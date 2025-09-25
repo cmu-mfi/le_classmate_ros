@@ -81,10 +81,11 @@ class Welder_Node():
     def laser_arm_srv(self, request):
         """Service handler for laser arming request
         
-        @param request: Empty LaserArm service request
+        @param request: LaserArm service request with optional power setting
         @return: LaserArmResponse with State=True on success
         """
-        self.welder_util.laser_ready_arm()
+        laser_power = request.Power if hasattr(request, 'Power') else -1
+        self.welder_util.laser_ready_arm(laser_power_watts=laser_power)
         return LaserArmResponse(State=True)
 
     def laser_disarm_srv(self, request):

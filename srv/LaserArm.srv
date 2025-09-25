@@ -1,5 +1,6 @@
 #request
 bool Laser
+int Power = -1 #in watts
 ---
 #response
 bool State
