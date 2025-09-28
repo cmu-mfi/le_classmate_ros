@@ -55,7 +55,7 @@ class Welder_Node():
         rospy.Service('weld_start', Weld, self.weld_start_srv)
         rospy.Service('weld_end', Weld, self.weld_end_srv)
         rospy.Service('laser_arm', LaserArm, self.laser_arm_srv)
-        rospy.Service('laser_disarm', LaserArm, self.laser_disarm_srv)
+        rospy.Service('laser_disarm', Trigger, self.laser_disarm_srv)
         rospy.Service('laser_emit_start', LaserEmit, self.laser_emit_start_srv)
         rospy.Service('laser_emit_stop', LaserEmit, self.laser_emit_stop_srv)
         rospy.Service('set_override', Trigger, self.set_override_srv)
@@ -84,10 +84,14 @@ class Welder_Node():
         @param request: LaserArm service request with optional power setting
         @return: LaserArmResponse with State=True on success
         """
-        laser_power = request.Power if hasattr(request, 'Power') else -1
-        self.welder_util.laser_ready_arm(laser_power_watts=laser_power)
-        return LaserArmResponse(State=True)
-
+        try:
+            laser_power = request.Power
+            self.welder_util.laser_ready_arm(laser_power_watts=laser_power)
+            return LaserArmResponse(State=True)
+        except Exception as e:
+            rospy.logerr(f"Laser arm failed: {e}")
+            return LaserArmResponse(State=False)
+        
     def laser_disarm_srv(self, request):
         """Service handler for laser disarming request
         
@@ -95,7 +99,7 @@ class Welder_Node():
         @return: LaserArmResponse with State=True on success
         """
         self.welder_util.laser_disarm()
-        return LaserArmResponse(State=True)
+        return TriggerResponse(success=True)
 
     def laser_emit_start_srv(self, request):
         """Service handler for laser emission start
