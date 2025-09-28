@@ -30,8 +30,8 @@ class Welder():
 
         
 
-    def laser_ready_arm(self, laser_power_watts=-1):
-        if laser_power_watts != -1:
+    def laser_ready_arm(self, laser_power_watts=0):
+        if laser_power_watts != 0:
             self.laser_power_watts = laser_power_watts
             
         rpc.iovalset(self.server, rpc.IoType.GroupedOut, index=2, value=self.laser_power_watts) # LASER POWER WATTS
